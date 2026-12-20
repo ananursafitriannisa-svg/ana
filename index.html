@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qur'an Nusantara</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font:16px system-ui;background:#f4f1e8;color:#222}
+nav{position:sticky;top:0;background:#0b6b4a;padding:6px;display:flex;flex-wrap:wrap;gap:4px;z-index:2}
+nav button{flex:1;padding:8px 4px}nav .on{background:#fc6}
+main{max-width:760px;margin:auto;padding:10px 10px 70px}
+.k{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0002}
+.k.on{outline:3px solid #0b6b4a}
+.ar{font:30px/2.1 Amiri,"Traditional Arabic",serif;direction:rtl;text-align:right}
+button,select{font-size:16px;padding:8px 12px;border:0;border-radius:8px;background:#dcebe3;margin:2px;max-width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.l{font:34px Amiri,serif}.o{display:block;width:100%;text-align:left;margin:6px 0}
+.bl .ar{filter:blur(9px)}.bl .ar.rv{filter:none}
+audio{position:fixed;bottom:0;left:0;width:100%}
+</style>
+<body><nav id=n></nav><main id=v></main><audio id=au controls></audio>
+<script>
+const $=s=>document.querySelector(s),A="https://api.alquran.cloud/v1/",ar=t=>`<div class=ar>${t}</div>`,sh=a=>a.slice().sort(()=>Math.random()-.5);
+let L=[],D,C={},S=JSON.parse(localStorage.hf||"{}");
+const sv=()=>localStorage.hf=JSON.stringify(S);
+function tts(t,r=.7,k=1){speechSynthesis.cancel();for(let i=0;i<k;i++){let u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=r;speechSynthesis.speak(u)}}
+const lst=async()=>L.length?L:L=(await(await fetch(A+"surah")).json()).data;
+const get=async n=>C[n]||(C[n]=(await(await fetch(`${A}surah/${n}/editions/quran-uthmani,id.indonesian,ar.alafasy`)).json()).data);
+
+// ===== QUR'AN & HAFALAN =====
+async function sur(m){
+ v.innerHTML="Memuat daftar surah...";
+ try{await lst()}catch(e){v.innerHTML="Perlu koneksi internet untuk memuat Al-Qur'an 📶";return}
+ v.innerHTML=`<select id=sl>${L.map(s=>`<option value=${s.number}>${s.number}. ${s.englishName} - ${s.name}</option>`).join("")}</select> <button onclick=pl(0,1)>▶ Putar semua</button>`+
+ (m?` <label><input type=checkbox id=hd checked> Tutup teks</label> Ulang <select id=rp><option>1<option>3<option>5<option>10</select>x`:"")+`<p id=pr></p><div id=ay></div>`;
+ sl.onchange=ld;if(m)hd.onchange=()=>ay.className=hd.checked?"bl":"";ld()}
+async function ld(){
+ let n=+sl.value,m=!!window.hd;au.pause();ay.innerHTML="Memuat...";
+ try{D=await get(n)}catch(e){ay.innerHTML="Gagal memuat, periksa internet 📶";return}
+ ay.className=m&&hd.checked?"bl":"";
+ ay.innerHTML=D[0].ayahs.map((a,i)=>{let t=a.text;if(i==0&&n!=1&&n!=9)t=t.split(" ").slice(4).join(" ");
+  return`<div class=k id=a${i}><b>${i+1}</b><div class=ar onclick="this.classList.toggle('rv')">${t}</div><p>${D[1].ayahs[i].text}</p><button onclick=pl(${i})>🔊</button>${m?`<button class=hb onclick=hf(${n},${i})></button>`:""}</div>`}).join("");
+ if(m)mk(n)}
+function pl(i,all){
+ let c=0,r=+(($("#rp")||{}).value||1),N=D[2].ayahs.length;
+ au.src=D[2].ayahs[i].audio;au.play();
+ document.querySelectorAll(".k").forEach((e,j)=>e.classList.toggle("on",j==i));$("#a"+i).scrollIntoView({block:"center"});
+ au.onended=()=>{if(++c<r)au.play();else if(all&&i+1<N)pl(i+1,1)}}
+function hf(n,i){let a=S[n]=S[n]||[];a.includes(i)?a.splice(a.indexOf(i),1):a.push(i);sv();mk(n)}
+function mk(n){let a=S[n]||[];document.querySelectorAll(".hb").forEach((b,i)=>b.textContent=a.includes(i)?"✅ Hafal":"☐ Tandai hafal");pr.textContent=`Progres: ${a.length}/${D[0].ayahs.length} ayat`}
+
+// ===== DOA =====
+const DO=[
+["Sebelum makan","اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ","Allahumma baarik lanaa fiimaa razaqtanaa wa qinaa 'adzaaban naar.","Ya Allah, berkahilah rezeki yang Engkau berikan kepada kami dan peliharalah kami dari siksa neraka."],
+["Sesudah makan","الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ","Alhamdulillaahilladzii ath'amanaa wa saqaanaa wa ja'alanaa muslimiin.","Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami muslim."],
+["Sebelum tidur","بِاسْمِكَ اللَّهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ","Bismika Allahumma ahyaa wa bismika amuut.","Dengan nama-Mu ya Allah aku hidup dan aku mati."],
+["Bangun tidur","الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ","Alhamdulillaahilladzii ahyaanaa ba'da maa amaatanaa wa ilaihin nusyuur.","Segala puji bagi Allah yang menghidupkan kami setelah mematikan kami, dan kepada-Nya kami dikembalikan."],
+["Untuk orang tua","رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا","Rabbighfir lii wa liwaalidayya warhamhumaa kamaa rabbayaanii shaghiiraa.","Ya Tuhanku, ampunilah aku dan kedua orang tuaku, sayangilah mereka sebagaimana mereka mendidikku waktu kecil."],
+["Masuk masjid","اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ","Allahummaftah lii abwaaba rahmatik.","Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu."],
+["Keluar rumah","بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","Bismillaahi tawakkaltu 'alallaah, laa haula wa laa quwwata illaa billaah.","Dengan nama Allah, aku bertawakal kepada Allah; tiada daya dan kekuatan kecuali dengan pertolongan Allah."],
+["Doa sapu jagat (QS Al-Baqarah: 201)","رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","Rabbanaa aatinaa fid-dunyaa hasanah wa fil-aakhirati hasanah wa qinaa 'adzaaban naar.","Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka."]];
+const doa=()=>v.innerHTML=DO.map((d,i)=>`<div class=k><b>${d[0]}</b>${ar(d[1])}<i>${d[2]}</i><p>${d[3]}</p><button onclick="tts(DO[${i}][1],.6)">🔊 Dengar</button></div>`).join("");
+
+// ===== HIJAIYAH =====
+const H=[["ا","Alif","Dari rongga mulut/tenggorokan; huruf mad (panjang) 'aa'. Berbeda dari hamzah (ء) yang berbunyi tertahan di pangkal tenggorokan."],
+["ب","Ba","Kedua bibir menutup lalu terbuka, seperti 'b'."],["ت","Ta","Ujung lidah menyentuh pangkal gigi seri atas, seperti 't'."],
+["ث","Tsa","Ujung lidah keluar sedikit di antara gigi atas dan bawah, desis 'ts/th' (tanpa suara)."],["ج","Jim","Tengah lidah ke langit-langit, seperti 'j'."],
+["ح","Ha","Dari tengah tenggorokan, hembusan 'h' berat dan tipis. Bukan 'h' biasa."],["خ","Kha","Dari ujung tenggorokan, bunyi 'kh' seperti berdeham kasar."],
+["د","Dal","Ujung lidah ke gusi atas, seperti 'd'."],["ذ","Dzal","Ujung lidah di antara gigi, 'dz' bersuara (seperti 'th' pada 'the')."],
+["ر","Ra","Ujung lidah bergetar, seperti 'r'."],["ز","Zai","Desis 'z', ujung lidah dekat gigi seri bawah."],
+["س","Sin","Desis 's' tipis."],["ش","Syin","Desis 'sy' seperti 'syukur'."],
+["ص","Shad","'s' tebal: lidah terangkat ke langit-langit, mulut membulat."],["ض","Dhad","'d' tebal dari sisi lidah; mulut membulat."],
+["ط","Tha","'t' tebal: pangkal lidah terangkat."],["ظ","Zha","'dz' tebal: ujung lidah di antara gigi, pangkal lidah terangkat."],
+["ع","'Ain","Dari tengah tenggorokan dengan tekanan; tenggorokan menyempit."],["غ","Ghain","Dari ujung tenggorokan, bunyi seperti berkumur 'gh'."],
+["ف","Fa","Gigi seri atas menyentuh bibir bawah, seperti 'f'."],["ق","Qaf","Pangkal lidah ke langit-langit lunak paling dalam, 'q' tebal."],
+["ك","Kaf","Pangkal lidah agak ke depan dari Qaf, 'k' tipis."],["ل","Lam","Ujung lidah ke gusi atas, seperti 'l'."],
+["م","Mim","Kedua bibir menutup, dengung 'm'."],["ن","Nun","Ujung lidah ke gusi atas, dengung 'n'."],
+["و","Wawu","Bibir membulat, seperti 'w'; sebagai mad menjadi 'uu'."],["ه","Ha'","Dari pangkal tenggorokan, 'h' ringan."],["ي","Ya","Tengah lidah ke langit-langit, seperti 'y'; sebagai mad menjadi 'ii'."]];
+function hij(){v.innerHTML=`<p>Ketuk huruf untuk belajar cara membaca.</p><div class=g>${H.map((h,i)=>`<button class=l onclick=hs(${i})>${h[0]}</button>`).join("")}</div><div id=hh class=k>Pilih huruf di atas.</div>
+<div class=k><b>Tanda baca (harakat)</b><ul><li><b>Fathah</b> (ــَ) bunyi "a"</li><li><b>Kasrah</b> (ــِ) bunyi "i"</li><li><b>Dhammah</b> (ــُ) bunyi "u"</li><li><b>Sukun</b> (ــْ) huruf mati, tanpa vokal</li><li><b>Tasydid</b> (ــّ) huruf dibaca dobel/ditekan</li><li><b>Tanwin</b> (ــً ــٍ ــٌ) bunyi "an/in/un"</li><li><b>Mad</b> (panjang) dibaca 2 ketukan: alif setelah fathah, ya sukun setelah kasrah, wawu sukun setelah dhammah</li></ul>
+<b>Huruf tebal (isti'la):</b> خ ص ض غ ط ق ظ, bibir membulat dan pangkal lidah naik. Huruf lainnya dibaca tipis.<br><br><b>Tip:</b> belajarlah dengan guru/ustadz (talaqqi) dan tiru bacaan qari. Dengarkan lantunan di tab Qur'an.</div>`}
+function hs(i){let[h,nm,tp]=H[i];$("#hh").innerHTML=`<div class=ar style="font-size:64px;text-align:center">${h}</div><h3>${nm}</h3><p>${tp}</p>${[["َ","a"],["ِ","i"],["ُ","u"]].map(([x,r])=>`<button class=l onclick="tts('${h+x}',.5)">${h+x}<small> ${r}</small></button>`).join("")}<button onclick="tts('${h}',.5)">🔊 Huruf</button>`}
+
+// ===== KISAH =====
+const NB=[["Nabi Adam ‘alaihis salam","Manusia pertama, diciptakan dari tanah dan menjadi khalifah di bumi. Ia dan Hawa tergelincir karena godaan setan, lalu bertobat dan Allah menerima tobatnya."],
+["Nabi Nuh ‘alaihis salam","Berdakwah ratusan tahun, kaumnya banyak yang menolak. Atas perintah Allah ia membuat bahtera, dan orang-orang beriman selamat dari banjir besar."],
+["Nabi Ibrahim ‘alaihis salam","Bapak para nabi, teguh bertauhid. Ia dilemparkan ke api, namun Allah menjadikannya dingin dan menyelamatkan. Bersama Ismail ia membangun Ka'bah."],
+["Nabi Yusuf ‘alaihis salam","Dibuang ke sumur oleh saudara-saudaranya, dijual sebagai budak, difitnah dan dipenjara, namun sabar dan jujur hingga menjadi pejabat di Mesir."],
+["Nabi Ayyub ‘alaihis salam","Diuji dengan sakit lama dan kehilangan harta, tetapi tetap sabar dan terus berdoa. Allah menyembuhkannya dan menggantinya dengan nikmat."],
+["Nabi Yunus ‘alaihis salam","Meninggalkan kaumnya sebelum diperintah, lalu ditelan ikan besar. Dalam gelap ia berdoa 'Laa ilaaha illaa anta subhaanaka innii kuntu minadzh dzhaalimiin', dan Allah menyelamatkannya."],
+["Nabi Musa ‘alaihis salam","Dibesarkan di istana Fir'aun, kemudian diutus melawan kezalimannya. Dengan mukjizat tongkat, ia memimpin Bani Israil dan Allah membelah laut baginya."],
+["Nabi Sulaiman ‘alaihis salam","Putra Dawud yang dikaruniai kerajaan besar, mampu berbicara dengan hewan dan memimpin jin. Ia tetap rendah hati dan bersyukur kepada Allah."],
+["Nabi Isa ‘alaihis salam","Lahir tanpa ayah dari Maryam atas kehendak Allah. Dengan izin Allah ia menyembuhkan orang sakit dan berdakwah kepada Bani Israil agar menyembah Allah saja."],
+["Nabi Muhammad ﷺ","Nabi dan rasul terakhir, lahir di Makkah. Menerima wahyu pertama di Gua Hira, berdakwah dengan akhlak mulia, hijrah ke Madinah, dan membawa Al-Qur'an sebagai petunjuk seluruh manusia."]],
+SH=[["Abu Bakar ash-Shiddiq","Sahabat terdekat Nabi, laki-laki dewasa pertama yang beriman. Menemani Nabi hijrah di Gua Tsur dan menjadi khalifah pertama."],
+["Umar bin Khattab","Bergelar Al-Faruq (pembeda antara yang benar dan batil). Khalifah kedua yang terkenal adil dan tegas."],
+["Utsman bin Affan","Dermawan dan sangat pemalu, khalifah ketiga. Menyatukan penulisan Al-Qur'an dalam satu mushaf standar."],
+["Ali bin Abi Thalib","Sepupu dan menantu Nabi, khalifah keempat. Dikenal berani dan sangat berilmu."],
+["Bilal bin Rabah","Mantan budak yang teguh imannya walau disiksa. Dimerdekakan Abu Bakar dan menjadi muadzin pertama dalam Islam."],
+["Khadijah binti Khuwailid","Istri pertama Nabi, orang pertama yang beriman, mendukung dakwah dengan harta dan jiwanya."],
+["Khalid bin Walid","Panglima perang ulung yang dijuluki Saifullah (Pedang Allah)."],
+["Mush'ab bin Umair","Pemuda kaya yang meninggalkan kemewahan demi Islam; duta pertama Nabi ke Madinah untuk mengajarkan Islam."],
+["Abdurrahman bin Auf","Saudagar sukses yang sangat dermawan, salah satu dari sepuluh sahabat yang dijamin surga."]];
+const kis=()=>v.innerHTML="<h3>Kisah Para Nabi</h3>"+NB.map(x=>`<details class=k><summary><b>${x[0]}</b></summary><p>${x[1]}</p></details>`).join("")+"<h3>Kisah Para Sahabat</h3>"+SH.map(x=>`<details class=k><summary><b>${x[0]}</b></summary><p>${x[1]}</p></details>`).join("");
+
+// ===== ADZAN =====
+const AZ=[["اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ","Allahu akbar, Allahu akbar","Allah Maha Besar",2],
+["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ","Asyhadu an laa ilaaha illallaah","Aku bersaksi tiada tuhan selain Allah",2],
+["أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ","Asyhadu anna Muhammadan rasuulullaah","Aku bersaksi Muhammad utusan Allah",2],
+["حَيَّ عَلَى الصَّلَاةِ","Hayya 'alash shalaah","Mari menuju shalat",2],
+["حَيَّ عَلَى الْفَلَاحِ","Hayya 'alal falaah","Mari menuju kemenangan",2],
+["اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ","Allahu akbar, Allahu akbar","Allah Maha Besar",1],
+["لَا إِلَهَ إِلَّا اللَّهُ","Laa ilaaha illallaah","Tiada tuhan selain Allah",1]],
+SB=["الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ","Ash-shalaatu khairum minan nauum","Shalat lebih baik daripada tidur",2];
+function adz(){v.innerHTML=`<div class=k><p>Dengarkan adzan (suara bacaan perangkat), atau putar rekaman adzan milikmu.</p><button onclick=ad(0)>▶ Adzan</button><button onclick=ad(1)>▶ Adzan Subuh</button><button onclick=speechSynthesis.cancel()>⏹ Henti</button><br><label>🎵 Putar file adzan (mp3): <input type=file accept="audio/*" onchange="au.src=URL.createObjectURL(this.files[0]);au.play()"></label></div>`+
+ AZ.map(a=>`<div class=k>${ar(a[0])}<i>${a[1]}</i> (${a[3]}x)<p>${a[2]}</p></div>`).join("")+`<div class=k><b>Tambahan adzan Subuh</b>${ar(SB[0])}<i>${SB[1]}</i> (2x)<p>${SB[2]}</p></div>`}
+function ad(s){speechSynthesis.cancel();let a=AZ.slice();if(s)a.splice(5,0,SB);a.forEach(x=>tts(x[0],.55,x[3]))}
+
+// ===== KUIS =====
+const Q=[["Nabi terakhir adalah…","Nabi Muhammad ﷺ","Nabi Isa","Nabi Musa","Nabi Ibrahim"],
+["Berapa jumlah surah dalam Al-Qur'an?","114","110","120","99"],["Surah pertama dalam mushaf adalah…","Al-Fatihah","Al-Baqarah","An-Nas","Al-Ikhlas"],
+["Surah terakhir dalam mushaf adalah…","An-Nas","Al-Falaq","Al-Ikhlas","Al-Fatihah"],["Nabi yang lautnya dibelah dengan tongkat…","Musa","Nuh","Yusuf","Isa"],
+["Nabi yang ditelan ikan besar…","Yunus","Ayyub","Zakaria","Idris"],["Nabi yang membuat bahtera besar…","Nuh","Hud","Shalih","Luth"],
+["Nabi yang selamat dari api yang membara…","Ibrahim","Ismail","Ishaq","Yakub"],["Nabi yang terkenal sabar menghadapi sakit…","Ayyub","Sulaiman","Dawud","Harun"],
+["Nabi yang dapat berbicara dengan hewan…","Sulaiman","Adam","Yahya","Ilyas"],["Nabi yang dimasukkan ke sumur oleh saudaranya…","Yusuf","Yakub","Ismail","Dawud"],
+["Khalifah pertama setelah Nabi wafat…","Abu Bakar","Umar","Utsman","Ali"],["Sahabat yang bergelar Al-Faruq…","Umar bin Khattab","Abu Bakar","Utsman bin Affan","Ali bin Abi Thalib"],
+["Muadzin pertama dalam Islam…","Bilal bin Rabah","Abu Hurairah","Zaid bin Tsabit","Anas bin Malik"],["Khalifah yang menyatukan mushaf dalam satu standar…","Utsman bin Affan","Umar bin Khattab","Ali bin Abi Thalib","Mu'awiyah"],
+["Sahabat berjuluk Saifullah…","Khalid bin Walid","Hamzah","Zubair","Sa'ad"],["Jumlah rukun Islam…","5","4","6","7"],["Jumlah huruf hijaiyah…","28","26","30","29"],
+["Jumlah ayat Surah Al-Ikhlas…","4","3","5","6"],["Jumlah ayat Surah Al-Fatihah…","7","6","8","5"],["Jumlah ayat Surah An-Nas…","6","5","7","4"],
+["Orang pertama yang beriman kepada Nabi dari kalangan istri…","Khadijah","Aisyah","Hafshah","Ummu Salamah"],["Sahabat yang menemani Nabi hijrah di Gua Tsur…","Abu Bakar","Umar","Ali","Bilal"],
+["Doa sebelum makan memohon…","berkah rezeki dan perlindungan dari neraka","kesehatan badan","kekayaan","ilmu"]];
+function kuis(){
+ let q=sh([...Q.map(a=>[a[0],a[1],a.slice(1)]),...sh(H).slice(0,8).map(h=>[`Huruf <span style="font:28px Amiri,serif">${h[0]}</span> bernama…`,h[1],[h[1],...sh(H.filter(x=>x!=h)).slice(0,3).map(x=>x[1])]])]).slice(0,10),i=0,s=0;
+ (function nx(){
+  if(i>=q.length){v.innerHTML=`<div class=k><h2>Skor: ${s}/${q.length}</h2><p>${s>8?"Masya Allah, luar biasa! 🌟":s>5?"Bagus, terus belajar! 👍":"Ayo belajar lagi, semangat! 💪"}</p><button onclick=kuis()>Ulangi</button></div>`;return}
+  let[t,c,o]=q[i];
+  v.innerHTML=`<div class=k><small>Soal ${i+1}/${q.length}</small><h3>${t}</h3>${sh(o).map(x=>`<button class=o>${x}</button>`).join("")}</div>`;
+  v.querySelectorAll(".o").forEach(b=>b.onclick=()=>{
+   if(b.textContent==c)s++;else b.style.background="#e88";
+   v.querySelectorAll(".o").forEach(x=>{x.disabled=1;if(x.textContent==c)x.style.background="#7c7"});
+   i++;setTimeout(nx,1000)})})()}
+
+// ===== NAV =====
+const T={"📖 Qur'an":()=>sur(0),"🤲 Doa":doa,"🧠 Hafalan":()=>sur(1),"ك Hijaiyah":hij,"📜 Kisah":kis,"🕌 Adzan":adz,"❓ Kuis":kuis};
+n.innerHTML=Object.keys(T).map(k=>`<button>${k}</button>`).join("");
+n.onclick=e=>{if(e.target.tagName=="BUTTON"){au.pause();speechSynthesis.cancel();[...n.children].forEach(b=>b.classList.toggle("on",b==e.target));T[e.target.textContent]()}};
+n.firstChild.click();
+</script>
